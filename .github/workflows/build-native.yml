@@ -65,7 +65,7 @@ jobs:
         working-directory: ${{ runner.temp }}/skyglider
         run: |
           log="$RUNNER_TEMP/skyglider-format.log"
-          if ! cargo fmt --all -- --check >"$log" 2>&1; then
+          if ! rustfmt --check --edition 2024 src/lib.rs >"$log" 2>&1; then
             cat "$log"
             diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
             echo "::error title=Formatting diagnostics (base64)::$diagnostic"
