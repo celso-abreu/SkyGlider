@@ -4,7 +4,7 @@
 //! custom delta. Keep the transformation bounded and leave unrelated movement
 //! unchanged.
 
-use mod_api::{self, EntityMoveEvent, Flow, Hooks, LoopContext};
+use mod_api::{self, EntityMoveEvent, Flow, Hooks, ItemsEvent, LoopContext, RegistrationContext};
 
 const FALLING_FAST_ENOUGH: f64 = -0.65;
 const MIN_HORIZONTAL_SQUARED: f64 = 0.15 * 0.15;
@@ -15,6 +15,12 @@ struct SkyGlider;
 
 #[mod_api::horizon_mod]
 impl Hooks for SkyGlider {
+    fn items(&self, _: &RegistrationContext, event: &mut ItemsEvent<'_>) {
+        event
+            .items
+            .push(mod_api::Item::new("hang_glider", "minecraft:elytra"));
+    }
+
     fn entity_move(&self, _: &dyn LoopContext, event: &mut EntityMoveEvent<'_>) -> Flow {
         if event.kind == "minecraft:player" {
             *event.delta = glide_delta(*event.delta);
