@@ -4,9 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: "0 12 * * *"
-
 permissions:
   contents: read
 
@@ -16,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build against latest Nightly
+    name: Build against Nightly SDK 2026-11-22
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -46,11 +43,11 @@ jobs:
       - name: Add the CLI to the runner PATH
         run: echo "$GITHUB_WORKSPACE/horizon-source/target/release" >> "$GITHUB_PATH"
 
-      - name: Generate the official Native project for latest Nightly
+      - name: Generate the official Native project for the pinned Nightly
         run: |
           project="$RUNNER_TEMP/skyglider"
           log="$RUNNER_TEMP/skyglider-generate.log"
-          if ! cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon nightly >"$log" 2>&1; then
+          if ! cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon f1bb66f353cf67f2aa4665293fc75c8d91186fc7 >"$log" 2>&1; then
             tail -n 50 "$log"
             diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
             echo "::error title=Generator diagnostics (base64)::$diagnostic"
@@ -84,7 +81,7 @@ jobs:
       - name: Upload the .hmod
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skyglider-nightly-${{ github.run_number }}
+          name: skyglider-nightly-2026-11-22-${{ github.run_number }}
           path: dist/skyglider.hmod
           if-no-files-found: error
           retention-days: 14
