@@ -43,28 +43,18 @@ jobs:
       - name: Add the CLI to the runner PATH
         run: echo "$GITHUB_WORKSPACE/horizon-source/target/release" >> "$GITHUB_PATH"
 
-      - name: Generate the official Native project for the pinned Nightly
+      - name: Fetch SDK and validate the root Native project
         run: |
-          project="$RUNNER_TEMP/skyglider"
-          log="$RUNNER_TEMP/skyglider-generate.log"
-          if ! cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon f1bb66f353cf67f2aa4665293fc75c8d91186fc7 >"$log" 2>&1; then
-            tail -n 50 "$log"
+          log="$RUNNER_TEMP/skyglider-check.log"
+          if ! cargo horizon-mod check >"$log" 2>&1; then
+            cat "$log"
             diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
-            echo "::error title=Generator diagnostics (base64)::$diagnostic"
+            echo "::error title=SDK validation diagnostics (base64)::$diagnostic"
             exit 1
           fi
           cat "$log"
 
-      - name: Copy mod source into the generated project
-        run: |
-          project="$RUNNER_TEMP/skyglider"
-          install -D -m 644 "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
-          install -D -m 644 "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
-          cp -R "$GITHUB_WORKSPACE/mod-src/assets/." "$project/assets/"
-          cp -R "$GITHUB_WORKSPACE/mod-src/data/." "$project/data/"
-
       - name: Check Rust formatting
-        working-directory: ${{ runner.temp }}/skyglider
         run: |
           log="$RUNNER_TEMP/skyglider-format.log"
           if ! rustfmt --check --edition 2024 src/lib.rs >"$log" 2>&1; then
@@ -76,7 +66,6 @@ jobs:
           cat "$log"
 
       - name: Run unit tests
-        working-directory: ${{ runner.temp }}/skyglider
         run: |
           log="$RUNNER_TEMP/skyglider-tests.log"
           if ! cargo test >"$log" 2>&1; then
@@ -87,20 +76,7 @@ jobs:
           fi
           cat "$log"
 
-      - name: Validate against the pinned Nightly SDK
-        working-directory: ${{ runner.temp }}/skyglider
-        run: |
-          log="$RUNNER_TEMP/skyglider-check.log"
-          if ! cargo horizon-mod check >"$log" 2>&1; then
-            cat "$log"
-            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
-            echo "::error title=SDK validation diagnostics (base64)::$diagnostic"
-            exit 1
-          fi
-          cat "$log"
-
       - name: Build the .hmod package
-        working-directory: ${{ runner.temp }}/skyglider
         run: |
           log="$RUNNER_TEMP/skyglider-build.log"
           if ! cargo horizon-mod build >"$log" 2>&1; then
@@ -112,7 +88,7 @@ jobs:
           cat "$log"
 
       - name: Stage the package for upload
-        run: install -D "$RUNNER_TEMP/skyglider/target/horizon-mod/skyglider.hmod" "$GITHUB_WORKSPACE/dist/skyglider.hmod"
+        run: install -D "$GITHUB_WORKSPACE/target/horizon-mod/skyglider.hmod" "$GITHUB_WORKSPACE/dist/skyglider.hmod"
 
       - name: Upload the .hmod
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
