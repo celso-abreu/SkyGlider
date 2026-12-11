@@ -32,8 +32,19 @@ jobs:
           components: rustfmt
           targets: wasm32-unknown-unknown
 
-      - name: Install cargo-horizon-mod on the runner
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon.git --package cargo-horizon-mod
+      - name: Check out Horizon tooling source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: horizon-rust/horizon
+          path: horizon-source
+          persist-credentials: false
+
+      - name: Build cargo-horizon-mod from the official workspace
+        working-directory: horizon-source
+        run: cargo build --release --locked --package cargo-horizon-mod
+
+      - name: Add the CLI to the runner PATH
+        run: echo "$GITHUB_WORKSPACE/horizon-source/target/release" >> "$GITHUB_PATH"
 
       - name: Generate, test, validate, and package the Native mod
         run: bash scripts/build-native.sh
