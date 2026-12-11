@@ -12,7 +12,7 @@ O mod usa o hook server-authoritative `entity_move`. O cliente não prevê essa 
 
 ## Build
 
-Nenhuma ferramenta é instalada neste workspace. `.github/workflows/build-native.yml` prepara Rust e compila `cargo-horizon-mod` apenas no runner do GitHub Actions, gera o template oficial Native com o pin exato informado acima, compila e publica o `.hmod` como artifact. Há build em push, pull request e acionamento manual.
+Este repositório é o projeto Native diretamente: `horizon-mod.toml`, `Cargo.toml`, `src/`, `assets/` e `data/` ficam na raiz, para o instalador do launcher reconhecer a URL do GitHub. Nenhuma ferramenta é instalada neste workspace. O workflow prepara Rust e compila `cargo-horizon-mod` no runner do GitHub Actions, valida este projeto com o SDK fixado acima e publica o `.hmod` como artifact. Há build em push, pull request e acionamento manual.
 
 Para obter o mod, baixe `skyglider.hmod` nos artifacts de uma execução bem-sucedida do workflow **Build Native Mod**.
 
