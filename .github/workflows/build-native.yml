@@ -49,7 +49,18 @@ jobs:
       - name: Generate the official Native project for latest Nightly
         run: |
           project="$RUNNER_TEMP/skyglider"
-          cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon nightly
+          log="$RUNNER_TEMP/skyglider-generate.log"
+          if ! cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon nightly >"$log" 2>&1; then
+            tail -n 50 "$log"
+            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
+            echo "::error title=Generator diagnostics (base64)::$diagnostic"
+            exit 1
+          fi
+          cat "$log"
+
+      - name: Copy mod source into the generated project
+        run: |
+          project="$RUNNER_TEMP/skyglider"
           install -D "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
           install -D "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
 
