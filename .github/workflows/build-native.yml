@@ -61,11 +61,29 @@ jobs:
           install -D "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
           install -D "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
 
-      - name: Check formatting and run unit tests
+      - name: Check Rust formatting
         working-directory: ${{ runner.temp }}/skyglider
         run: |
-          cargo fmt --all -- --check
-          cargo test
+          log="$RUNNER_TEMP/skyglider-format.log"
+          if ! cargo fmt --all -- --check >"$log" 2>&1; then
+            cat "$log"
+            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
+            echo "::error title=Formatting diagnostics (base64)::$diagnostic"
+            exit 1
+          fi
+          cat "$log"
+
+      - name: Run unit tests
+        working-directory: ${{ runner.temp }}/skyglider
+        run: |
+          log="$RUNNER_TEMP/skyglider-tests.log"
+          if ! cargo test >"$log" 2>&1; then
+            cat "$log"
+            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
+            echo "::error title=Test diagnostics (base64)::$diagnostic"
+            exit 1
+          fi
+          cat "$log"
 
       - name: Validate against the pinned Nightly SDK
         working-directory: ${{ runner.temp }}/skyglider
