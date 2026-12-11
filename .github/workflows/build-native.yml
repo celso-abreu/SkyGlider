@@ -76,7 +76,7 @@ jobs:
           fi
           cat "$log"
 
-      - name: Build the .hmod package
+      - name: Build the .hmod package and require cross-build metadata
         run: |
           log="$RUNNER_TEMP/skyglider-build.log"
           if ! cargo horizon-mod build >"$log" 2>&1; then
@@ -86,6 +86,10 @@ jobs:
             exit 1
           fi
           cat "$log"
+          if ! grep -Fq 'Nightly compatibility: portable.' "$log"; then
+            echo "::error title=Package is pinned to one build::The generated .hmod lacks valid uses.json metadata; rebuild it with current cargo-horizon-mod tools before publishing."
+            exit 1
+          fi
 
       - name: Stage the package for upload
         run: install -D "$GITHUB_WORKSPACE/target/horizon-mod/skyglider.hmod" "$GITHUB_WORKSPACE/dist/skyglider.hmod"
@@ -93,7 +97,7 @@ jobs:
       - name: Upload the .hmod
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skyglider-nightly-2026-11-22-${{ github.run_number }}
+          name: skyglider-native-${{ github.run_number }}
           path: dist/skyglider.hmod
           if-no-files-found: error
           retention-days: 14
