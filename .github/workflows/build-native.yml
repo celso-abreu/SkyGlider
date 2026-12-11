@@ -60,6 +60,8 @@ jobs:
           project="$RUNNER_TEMP/skyglider"
           install -D -m 644 "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
           install -D -m 644 "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
+          cp -R "$GITHUB_WORKSPACE/mod-src/assets/." "$project/assets/"
+          cp -R "$GITHUB_WORKSPACE/mod-src/data/." "$project/data/"
 
       - name: Check Rust formatting
         working-directory: ${{ runner.temp }}/skyglider

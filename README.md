@@ -4,7 +4,9 @@ Protótipo de mod Native para Minecraft Horizons, gerado e compilado pelo GitHub
 
 ## Comportamento atual
 
-Enquanto o jogador está caindo rapidamente e também se desloca na horizontal, o servidor limita o deslocamento vertical a `-0.12` bloco por movimento. Isso cria um planeio passivo; não adiciona item, textura ou receita nesta primeira versão. Sem deslocamento horizontal ou em quedas leves, mantém o movimento original.
+O item **Asa-delta** aparece na aba criativa **Asas-delta** com ícone próprio e nome em português/inglês. Ele usa a elytra como base de equipamento; por enquanto não tem receita e não ativa o planeio por conta própria.
+
+A mecânica de planeio continua passiva: enquanto o jogador cai rapidamente e se desloca na horizontal, o servidor limita o deslocamento vertical a `-0.12` bloco por movimento. Sem deslocamento horizontal ou em quedas leves, mantém o movimento original.
 
 O mod usa o hook server-authoritative `entity_move`. O cliente não prevê essa alteração de movimento, então correções visuais podem ocorrer; é necessário validar o resultado em jogo. A mecânica é um protótipo, não uma implementação de física nativa completa.
 
@@ -16,4 +18,4 @@ Para obter o mod, baixe `skyglider.hmod` nos artifacts de uma execução bem-suc
 
 ## Segurança e validação
 
-Native não é sandboxed e executa com os privilégios do jogador. Revise o código antes de instalar e só confie no mod se aceitar esse risco. O agente não executou o mod no jogo. O build real fica pendente da execução do GitHub Actions; o repo, por si só, não contém ferramentas ou SDK baixados.
+Native não é sandboxed e executa com os privilégios do jogador. Revise o código antes de instalar e só confie no mod se aceitar esse risco. O CI verifica compilação e empacotamento, mas o mod não foi executado nem validado visualmente dentro do jogo. Nenhuma ferramenta ou SDK é baixado neste workspace.

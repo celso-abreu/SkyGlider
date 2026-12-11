@@ -18,6 +18,8 @@ cargo horizon-mod new "$project" \
 
 install -D -m 644 "$repo_root/mod-src/src/lib.rs" "$project/src/lib.rs"
 install -D -m 644 "$repo_root/mod-src/README.md" "$project/README.md"
+cp -R "$repo_root/mod-src/assets/." "$project/assets/"
+cp -R "$repo_root/mod-src/data/." "$project/data/"
 
 (
   cd "$project"
