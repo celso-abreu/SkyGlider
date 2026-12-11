@@ -87,11 +87,27 @@ jobs:
 
       - name: Validate against the pinned Nightly SDK
         working-directory: ${{ runner.temp }}/skyglider
-        run: cargo horizon-mod check
+        run: |
+          log="$RUNNER_TEMP/skyglider-check.log"
+          if ! cargo horizon-mod check >"$log" 2>&1; then
+            cat "$log"
+            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
+            echo "::error title=SDK validation diagnostics (base64)::$diagnostic"
+            exit 1
+          fi
+          cat "$log"
 
       - name: Build the .hmod package
         working-directory: ${{ runner.temp }}/skyglider
-        run: cargo horizon-mod build
+        run: |
+          log="$RUNNER_TEMP/skyglider-build.log"
+          if ! cargo horizon-mod build >"$log" 2>&1; then
+            cat "$log"
+            diagnostic="$(tail -c 2400 "$log" | base64 -w0)"
+            echo "::error title=Package build diagnostics (base64)::$diagnostic"
+            exit 1
+          fi
+          cat "$log"
 
       - name: Stage the package for upload
         run: install -D "$RUNNER_TEMP/skyglider/target/horizon-mod/skyglider.hmod" "$GITHUB_WORKSPACE/dist/skyglider.hmod"
