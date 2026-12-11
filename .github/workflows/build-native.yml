@@ -46,8 +46,29 @@ jobs:
       - name: Add the CLI to the runner PATH
         run: echo "$GITHUB_WORKSPACE/horizon-source/target/release" >> "$GITHUB_PATH"
 
-      - name: Generate, test, validate, and package the Native mod
-        run: bash scripts/build-native.sh
+      - name: Generate the official Native project for latest Nightly
+        run: |
+          project="$RUNNER_TEMP/skyglider"
+          cargo horizon-mod new "$project" --name "SkyGlider" --template native --horizon nightly
+          install -D "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
+          install -D "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
+
+      - name: Check formatting and run unit tests
+        working-directory: ${{ runner.temp }}/skyglider
+        run: |
+          cargo fmt --all -- --check
+          cargo test
+
+      - name: Validate against the pinned Nightly SDK
+        working-directory: ${{ runner.temp }}/skyglider
+        run: cargo horizon-mod check
+
+      - name: Build the .hmod package
+        working-directory: ${{ runner.temp }}/skyglider
+        run: cargo horizon-mod build
+
+      - name: Stage the package for upload
+        run: install -D "$RUNNER_TEMP/skyglider/target/horizon-mod/skyglider.hmod" "$GITHUB_WORKSPACE/dist/skyglider.hmod"
 
       - name: Upload the .hmod
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
