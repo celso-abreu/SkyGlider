@@ -33,15 +33,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: horizon-rust/horizon
-          path: horizon-source
+          path: target/horizon-source
           persist-credentials: false
 
       - name: Build cargo-horizon-mod from the official workspace
-        working-directory: horizon-source
+        working-directory: target/horizon-source
         run: cargo build --release --locked --package cargo-horizon-mod
 
       - name: Add the CLI to the runner PATH
-        run: echo "$GITHUB_WORKSPACE/horizon-source/target/release" >> "$GITHUB_PATH"
+        run: echo "$GITHUB_WORKSPACE/target/horizon-source/target/release" >> "$GITHUB_PATH"
 
       - name: Fetch SDK and validate the root Native project
         run: |
