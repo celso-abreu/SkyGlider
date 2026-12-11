@@ -16,8 +16,8 @@ cargo horizon-mod new "$project" \
   --template native \
   --horizon f1bb66f353cf67f2aa4665293fc75c8d91186fc7
 
-install -D "$repo_root/mod-src/src/lib.rs" "$project/src/lib.rs"
-install -D "$repo_root/mod-src/README.md" "$project/README.md"
+install -D -m 644 "$repo_root/mod-src/src/lib.rs" "$project/src/lib.rs"
+install -D -m 644 "$repo_root/mod-src/README.md" "$project/README.md"
 
 (
   cd "$project"

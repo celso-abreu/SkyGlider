@@ -58,8 +58,8 @@ jobs:
       - name: Copy mod source into the generated project
         run: |
           project="$RUNNER_TEMP/skyglider"
-          install -D "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
-          install -D "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
+          install -D -m 644 "$GITHUB_WORKSPACE/mod-src/src/lib.rs" "$project/src/lib.rs"
+          install -D -m 644 "$GITHUB_WORKSPACE/mod-src/README.md" "$project/README.md"
 
       - name: Check Rust formatting
         working-directory: ${{ runner.temp }}/skyglider
